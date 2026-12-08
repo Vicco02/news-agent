@@ -21,6 +21,10 @@ on:
         type: boolean
         default: false
 
+permissions:
+  actions: write
+  contents: read
+
 jobs:
   ya-enviado:
     if: github.event_name == 'schedule'
@@ -99,3 +103,12 @@ jobs:
         with:
           path: noticias_enviadas.json
           key: noticias-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Mantener vivo el workflow
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/daily.yml/enable
+
+      
